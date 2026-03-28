@@ -8,20 +8,44 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import { ChevronDown } from "lucide-react";
 import { DISPLAY_LOCALE } from "@/lib/locale";
+import { chartUi } from "@/theme/chart";
 import { useMemo, useState } from "react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Line,
   LineChart,
-  ResponsiveContainer,
-  Tooltip as RTooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
-const OPACITIES = [0.95, 0.82, 0.68, 0.55, 0.45, 0.35, 0.28];
+/** One color per chain, cycling theme chart tokens (matches shadcn chart examples). */
+const MULTI_CHART_CONFIG: ChartConfig = CHAINS.reduce((acc, c, i) => {
+  acc[c.key] = {
+    label: c.label,
+    color: `var(--chart-${(i % 5) + 1})`,
+  };
+  return acc;
+}, {} as ChartConfig);
+
+function singleSeriesConfig(chainIndex: number): ChartConfig {
+  const n = (chainIndex % 5) + 1;
+  return {
+    v: {
+      label: "Gwei",
+      color: `var(--chart-${n})`,
+    },
+  };
+}
 
 function mergeSeries(
   historySeries: Record<ChainKey, GasHistoryPoint[]>,
@@ -72,16 +96,19 @@ export function HistoryDrawer({
     return ticks;
   }, [merged]);
 
+  const chartShellClass =
+    "aspect-auto w-full [&_.recharts-cartesian-grid_line]:stroke-border/40";
+
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
-      <CollapsibleTrigger className="flex w-full items-center justify-between border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-widest text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-low)]">
+      <CollapsibleTrigger className="flex w-full items-center justify-between border border-border bg-card px-3 py-2 font-mono text-ui-compact font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-muted">
         <span>24h history</span>
         <ChevronDown
           className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </CollapsibleTrigger>
-      <CollapsibleContent className="mt-2 border border-[var(--border)] bg-[var(--bg-card)] p-3">
-        <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+      <CollapsibleContent className="mt-2 border border-border bg-card p-3">
+        <p className="mb-3 text-ui-compact leading-relaxed text-muted-foreground">
           History available since server start — see README for persistent
           storage options.
         </p>
@@ -96,7 +123,7 @@ export function HistoryDrawer({
           >
             <TabsTrigger
               value="all"
-              className="font-mono text-[10px] uppercase tracking-wide data-[state=active]:bg-[var(--bg-elevated)] data-[state=active]:text-[var(--text-primary)]"
+              className="font-mono text-ui-caption uppercase tracking-wide data-[state=active]:bg-popover data-[state=active]:text-foreground"
             >
               All
             </TabsTrigger>
@@ -104,119 +131,163 @@ export function HistoryDrawer({
               <TabsTrigger
                 key={c.key}
                 value={c.key}
-                className="font-mono text-[10px] uppercase tracking-wide data-[state=active]:bg-[var(--bg-elevated)] data-[state=active]:text-[var(--text-primary)]"
+                className="font-mono text-ui-caption uppercase tracking-wide data-[state=active]:bg-popover data-[state=active]:text-foreground"
               >
                 {c.label}
               </TabsTrigger>
             ))}
           </TabsList>
           <TabsContent value="all" className="mt-0">
-            <div className="h-[280px] w-full">
+            <div style={{ height: chartUi.drawerHeightPx }}>
               {merged.length === 0 ? (
-                <p className="font-mono text-xs text-[var(--text-tertiary)]">
+                <p className="font-mono text-xs text-foreground-faint">
                   No samples yet.
                 </p>
               ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={merged} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid
-                      stroke="var(--border-sub)"
-                      strokeDasharray="3 3"
-                      vertical={false}
-                    />
+                <ChartContainer
+                  config={MULTI_CHART_CONFIG}
+                  className={chartShellClass}
+                  style={{ height: chartUi.drawerHeightPx, width: "100%" }}
+                  initialDimension={{
+                    width: 800,
+                    height: chartUi.drawerHeightPx,
+                  }}
+                >
+                  <LineChart
+                    data={merged}
+                    margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis
                       type="number"
                       dataKey="t"
                       domain={["dataMin", "dataMax"]}
                       ticks={xTicks}
                       tickFormatter={(v) => formatTick(v as number)}
-                      stroke="var(--text-tertiary)"
-                      tick={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+                      tick={{ fontSize: chartUi.tickFontPx }}
                     />
                     <YAxis
-                      stroke="var(--text-tertiary)"
-                      tick={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+                      tick={{ fontSize: chartUi.tickFontPx }}
                       width={48}
                       label={{
                         value: "gwei",
                         angle: -90,
                         position: "insideLeft",
-                        fill: "var(--text-secondary)",
-                        fontSize: 10,
+                        fontSize: chartUi.tickFontPx,
                       }}
                     />
-                    <RTooltip
-                      contentStyle={{
-                        background: "var(--bg-elevated)",
-                        border: "1px solid var(--border)",
-                        fontSize: 11,
-                        fontFamily: "var(--font-geist-mono)",
-                      }}
+                    <ChartTooltip
+                      cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
                       labelFormatter={(v) =>
                         new Date(v as number).toLocaleString(DISPLAY_LOCALE)
                       }
+                      content={<ChartTooltipContent indicator="line" />}
                     />
-                    {CHAINS.map((c, i) => (
+                    {CHAINS.map((c) => (
                       <Line
                         key={c.key}
                         type="monotone"
                         dataKey={c.key}
                         name={c.label}
-                        stroke="var(--text-primary)"
-                        strokeOpacity={OPACITIES[i % OPACITIES.length]}
+                        stroke={`var(--color-${c.key})`}
+                        strokeWidth={2}
                         dot={false}
-                        strokeWidth={1}
                         connectNulls
                         isAnimationActive={false}
                       />
                     ))}
                   </LineChart>
-                </ResponsiveContainer>
+                </ChartContainer>
               )}
             </div>
           </TabsContent>
-          {CHAINS.map((c) => (
-            <TabsContent key={c.key} value={c.key} className="mt-0">
-              <div className="h-[280px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={(historySeries[c.key] ?? []).map((p) => ({
-                      t: p.t,
-                      v: p.totalGwei,
-                    }))}
-                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid
-                      stroke="var(--border-sub)"
-                      strokeDasharray="3 3"
-                      vertical={false}
-                    />
-                    <XAxis
-                      type="number"
-                      dataKey="t"
-                      domain={["dataMin", "dataMax"]}
-                      tickFormatter={(v) => formatTick(v as number)}
-                      stroke="var(--text-tertiary)"
-                      tick={{ fill: "var(--text-tertiary)", fontSize: 10 }}
-                    />
-                    <YAxis
-                      stroke="var(--text-tertiary)"
-                      tick={{ fill: "var(--text-tertiary)", fontSize: 10 }}
-                      width={48}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="v"
-                      stroke="var(--text-secondary)"
-                      dot={false}
-                      strokeWidth={1}
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </TabsContent>
-          ))}
+          {CHAINS.map((c, chainIndex) => {
+            const series = (historySeries[c.key] ?? []).map((p) => ({
+              t: p.t,
+              v: p.totalGwei,
+            }));
+            const gradientId = `gas-area-${c.key}`;
+            const cfg = singleSeriesConfig(chainIndex);
+
+            return (
+              <TabsContent key={c.key} value={c.key} className="mt-0">
+                <div style={{ height: chartUi.drawerHeightPx }}>
+                  {series.length === 0 ? (
+                    <p className="font-mono text-xs text-foreground-faint">
+                      No samples yet.
+                    </p>
+                  ) : (
+                    <ChartContainer
+                      config={cfg}
+                      className={chartShellClass}
+                      style={{ height: chartUi.drawerHeightPx, width: "100%" }}
+                      initialDimension={{
+                        width: 800,
+                        height: chartUi.drawerHeightPx,
+                      }}
+                    >
+                      <AreaChart
+                        data={series}
+                        margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient
+                            id={gradientId}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                          >
+                            <stop
+                              offset="5%"
+                              stopColor="var(--color-v)"
+                              stopOpacity={0.35}
+                            />
+                            <stop
+                              offset="95%"
+                              stopColor="var(--color-v)"
+                              stopOpacity={0.02}
+                            />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          type="number"
+                          dataKey="t"
+                          domain={["dataMin", "dataMax"]}
+                          tickFormatter={(v) => formatTick(v as number)}
+                          tick={{ fontSize: chartUi.tickFontPx }}
+                        />
+                        <YAxis
+                          tick={{ fontSize: chartUi.tickFontPx }}
+                          width={48}
+                        />
+                        <ChartTooltip
+                          cursor={{
+                            stroke: "var(--border)",
+                            strokeWidth: 1,
+                          }}
+                          labelFormatter={(v) =>
+                            new Date(v as number).toLocaleString(DISPLAY_LOCALE)
+                          }
+                          content={<ChartTooltipContent indicator="line" />}
+                        />
+                        <Area
+                          type="natural"
+                          dataKey="v"
+                          name={c.label}
+                          stroke="var(--color-v)"
+                          strokeWidth={2}
+                          fill={`url(#${gradientId})`}
+                          isAnimationActive={false}
+                        />
+                      </AreaChart>
+                    </ChartContainer>
+                  )}
+                </div>
+              </TabsContent>
+            );
+          })}
         </Tabs>
       </CollapsibleContent>
     </Collapsible>

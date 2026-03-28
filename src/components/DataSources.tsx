@@ -82,29 +82,29 @@ export function DataSources() {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
-      <CollapsibleTrigger className="flex w-full items-center justify-between border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-widest text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-low)]">
+      <CollapsibleTrigger className="flex w-full items-center justify-between border border-border bg-card px-3 py-2 font-mono text-ui-compact font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-muted">
         <span>Data sources</span>
         <ChevronDown
           className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </CollapsibleTrigger>
-      <CollapsibleContent className="mt-2 space-y-4 border border-[var(--border)] bg-[var(--bg-card)] p-3">
-        <Table>
+      <CollapsibleContent className="mt-2 space-y-4 border border-border bg-card p-3">
+        <Table className="table-fixed min-w-[52rem] text-xs">
           <TableHeader>
-            <TableRow className="border-[var(--border)] hover:bg-transparent">
-              <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="w-[18%] text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
                 Source
               </TableHead>
-              <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+              <TableHead className="w-[9%] text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
                 Type
               </TableHead>
-              <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+              <TableHead className="w-[26%] text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
                 Endpoint
               </TableHead>
-              <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+              <TableHead className="w-[14%] text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
                 Refresh
               </TableHead>
-              <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+              <TableHead className="w-[33%] text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
                 Limitations
               </TableHead>
             </TableRow>
@@ -113,28 +113,28 @@ export function DataSources() {
             {ROWS.map((r) => (
               <TableRow
                 key={r.source}
-                className="border-[var(--border-sub)] hover:bg-[var(--accent-low)]"
+                className="border-border-subtle hover:bg-muted"
               >
-                <TableCell className="max-w-[140px] align-top text-xs text-[var(--text-primary)]">
+                <TableCell className="whitespace-normal break-words align-top text-foreground">
                   {r.source}
                 </TableCell>
-                <TableCell className="align-top font-mono text-[11px] text-[var(--text-secondary)]">
+                <TableCell className="whitespace-normal break-words align-top font-mono text-ui-compact text-muted-foreground">
                   {r.type}
                 </TableCell>
-                <TableCell className="max-w-[220px] break-all align-top font-mono text-[10px] text-[var(--text-tertiary)]">
+                <TableCell className="whitespace-normal break-all align-top font-mono text-ui-caption text-foreground-faint">
                   {r.endpoint}
                 </TableCell>
-                <TableCell className="align-top font-mono text-[11px] text-[var(--text-secondary)]">
+                <TableCell className="whitespace-normal break-words align-top font-mono text-ui-compact text-muted-foreground">
                   {r.refresh}
                 </TableCell>
-                <TableCell className="align-top text-xs text-[var(--text-secondary)]">
+                <TableCell className="whitespace-normal break-words align-top text-muted-foreground">
                   {r.limits}
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        <div className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <p>
             Aggregator APIs bundle third-party data behind one key and one SLA.
             That is convenient for prototypes, but it adds hop latency, hides

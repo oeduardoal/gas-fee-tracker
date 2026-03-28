@@ -49,26 +49,26 @@ export function GasTable({ chains }: { chains: GasData[] }) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="border-[var(--border)] hover:bg-transparent">
-          <TableHead className="w-[140px] text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+        <TableRow className="border-border hover:bg-transparent">
+          <TableHead className="min-w-app-chain-col w-app-chain-col text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Chain
           </TableHead>
-          <TableHead className="text-right text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="text-right text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Base fee
           </TableHead>
-          <TableHead className="text-right text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="text-right text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Priority fee
           </TableHead>
-          <TableHead className="text-right text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="text-right text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Total
           </TableHead>
-          <TableHead className="text-right text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="text-right text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             USD / tx
           </TableHead>
-          <TableHead className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Trend
           </TableHead>
-          <TableHead className="w-[72px] text-[8px] font-medium uppercase tracking-widest text-[var(--text-secondary)]">
+          <TableHead className="min-w-app-status-col w-app-status-col text-ui-label font-medium uppercase tracking-widest text-muted-foreground">
             Status
           </TableHead>
         </TableRow>
@@ -86,33 +86,31 @@ export function GasTable({ chains }: { chains: GasData[] }) {
                     {...triggerProps}
                     data-slot="table-row"
                     className={cn(
-                      "border-b border-[var(--border-sub)] transition-colors hover:bg-[var(--accent-low)] data-[state=selected]:bg-[var(--accent-low)]",
+                      "border-b border-border-subtle transition-colors hover:bg-muted data-[state=selected]:bg-muted",
                       isHighest &&
-                        "border-l border-l-[var(--border-sub)] hover:border-l-[var(--text-primary)]",
+                        "border-l border-l-border-subtle hover:border-l-foreground",
                       triggerProps.className,
                     )}
                   >
                     <TableCell className="align-middle">
                       <ChainBadge chainKey={row.chainKey} label={row.label} />
                       {row.stale && row.lastGoodAt != null && (
-                        <div className="mt-1 font-mono text-[10px] text-[var(--text-tertiary)]">
+                        <div className="mt-1 font-mono text-ui-caption text-foreground-faint">
                           {formatTs(row.lastGoodAt)}{" "}
-                          <span className="text-[var(--text-secondary)]">
-                            (stale)
-                          </span>
+                          <span className="text-muted-foreground">(stale)</span>
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[13px] text-[var(--text-primary)]">
+                    <TableCell className="text-right font-mono text-ui-data text-foreground">
                       {row.baseGwei}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[13px] text-[var(--text-secondary)]">
+                    <TableCell className="text-right font-mono text-ui-data text-muted-foreground">
                       {row.priorityGwei}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[13px] font-medium text-[var(--text-primary)]">
+                    <TableCell className="text-right font-mono text-ui-data font-medium text-foreground">
                       {row.totalGwei}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[13px] text-[var(--text-primary)]">
+                    <TableCell className="text-right font-mono text-ui-data text-foreground">
                       {row.usdPerTx == null ? (
                         <Tooltip>
                           <TooltipTrigger
@@ -121,7 +119,7 @@ export function GasTable({ chains }: { chains: GasData[] }) {
                               <span
                                 {...p}
                                 className={cn(
-                                  "cursor-help text-[var(--text-secondary)]",
+                                  "cursor-help text-muted-foreground",
                                   p.className,
                                 )}
                               >
@@ -129,7 +127,7 @@ export function GasTable({ chains }: { chains: GasData[] }) {
                               </span>
                             )}
                           />
-                          <TooltipContent className="border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-none">
+                          <TooltipContent className="border border-border bg-popover text-foreground shadow-none">
                             Price feed unavailable
                           </TooltipContent>
                         </Tooltip>
@@ -149,31 +147,31 @@ export function GasTable({ chains }: { chains: GasData[] }) {
               <HoverCardContent
                 side="bottom"
                 align="start"
-                className="w-72 border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-none ring-0"
+                className="w-72 border border-border bg-popover text-foreground shadow-none ring-0"
               >
                 <div className="space-y-2 text-xs">
                   <a
                     href={`${row.explorerUrl}/block/${row.blockNumber ?? ""}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="flex items-center gap-1 font-mono text-ui-compact text-muted-foreground hover:text-foreground"
                   >
                     Block explorer
                     <ExternalLink className="size-3" />
                   </a>
-                  <div className="break-all font-mono text-[10px] leading-relaxed text-[var(--text-tertiary)]">
+                  <div className="break-all font-mono text-ui-caption leading-relaxed text-foreground-faint">
                     RPC: {row.rpcUrl}
                   </div>
-                  <div className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  <div className="font-mono text-ui-compact text-muted-foreground">
                     Last block: {row.blockNumber ?? "—"}
                   </div>
-                  <div className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  <div className="font-mono text-ui-compact text-muted-foreground">
                     Block time:{" "}
                     {row.blockTimeSec != null
                       ? new Date(row.blockTimeSec * 1000).toISOString()
                       : "—"}
                   </div>
-                  <div className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  <div className="font-mono text-ui-compact text-muted-foreground">
                     Data age:{" "}
                     {row.stale
                       ? `${row.dataFreshnessSec ?? "?"}s (stale)`

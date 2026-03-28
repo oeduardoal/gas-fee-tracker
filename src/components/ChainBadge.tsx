@@ -37,7 +37,7 @@ export function ChainBadge({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-2 py-0.5",
+        "inline-flex items-center gap-2 rounded-full border border-border bg-card px-2 py-0.5",
         className,
       )}
     >
@@ -47,7 +47,7 @@ export function ChainBadge({
         className="size-[18px] shrink-0"
         aria-hidden
       />
-      <span className="font-mono text-[13px] font-medium text-[var(--text-primary)]">
+      <span className="font-mono text-ui-data font-medium text-foreground">
         {label}
       </span>
     </div>

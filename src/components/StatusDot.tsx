@@ -15,7 +15,7 @@ export function StatusDot({
     return (
       <span
         className={cn(
-          "inline-block size-3 shrink-0 rounded-full bg-[var(--foreground)]",
+          "inline-block size-3 shrink-0 rounded-full bg-foreground",
           className,
         )}
         title="High vs. recent median on this chain"
@@ -26,7 +26,7 @@ export function StatusDot({
     return (
       <span
         className={cn(
-          "inline-block size-2.5 shrink-0 rounded-full bg-[var(--muted-foreground)]",
+          "inline-block size-2.5 shrink-0 rounded-full bg-muted-foreground",
           className,
         )}
         title="Elevated vs. recent median on this chain"
@@ -36,7 +36,7 @@ export function StatusDot({
   return (
     <span
       className={cn(
-        "inline-block size-2.5 shrink-0 rounded-full border border-[var(--muted-foreground)] bg-transparent opacity-70",
+        "inline-block size-2.5 shrink-0 rounded-full border border-muted-foreground bg-transparent opacity-70",
         className,
       )}
       title="Within recent range on this chain"

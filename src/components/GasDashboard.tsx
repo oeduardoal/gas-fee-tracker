@@ -7,6 +7,7 @@ import { GasTable } from "@/components/GasTable";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { DataSources } from "@/components/DataSources";
 import { RefreshRing } from "@/components/RefreshRing";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Card,
   CardContent,
@@ -75,38 +76,41 @@ export function GasDashboard() {
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-mono text-[15px] font-medium tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-mono text-ui-title font-medium tracking-tight text-foreground">
             gas.watch
           </h1>
         </div>
-        <div className="flex items-center gap-2 font-mono text-[12px] text-[var(--text-secondary)]">
-          {updatedAt > 0 ? (
-            <RefreshRing key={updatedAt} updatedAt={updatedAt} />
-          ) : null}
-          <span>
-            {isValidating && !isLoading ? "updating" : "updated"}{" "}
-            {updatedAt > 0 ? formatHeaderTime(updatedAt) : "—"}
-          </span>
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <ThemeToggle />
+          <div className="flex items-center gap-2 font-mono text-ui-body text-muted-foreground">
+            {updatedAt > 0 ? (
+              <RefreshRing key={updatedAt} updatedAt={updatedAt} />
+            ) : null}
+            <span>
+              {isValidating && !isLoading ? "updating" : "updated"}{" "}
+              {updatedAt > 0 ? formatHeaderTime(updatedAt) : "—"}
+            </span>
+          </div>
         </div>
       </header>
-      <p className="text-[12px] font-normal text-[var(--text-secondary)]">
+      <p className="text-ui-body font-normal text-muted-foreground">
         real-time gas fees across 7 EVM chains · prices in gwei and USD
       </p>
 
-      <Separator className="bg-[var(--border)]" />
+      <Separator className="bg-border" />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card size="sm" className="gap-2 py-3">
           <CardHeader className="px-3 pb-0">
-            <span className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
+            <span className="text-ui-label font-medium uppercase tracking-widest text-foreground-faint">
               Cheapest chain
             </span>
           </CardHeader>
           <CardContent className="px-3 pt-1">
             {isLoading && !data ? (
-              <Skeleton className="h-8 w-32 bg-[var(--accent-low)]" />
+              <Skeleton className="h-8 w-32 bg-muted" />
             ) : (
-              <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
+              <p className="font-mono text-sm font-medium text-foreground">
                 {cheapest ? `${cheapest.label} · ${cheapest.totalGwei}` : "—"}
               </p>
             )}
@@ -114,15 +118,15 @@ export function GasDashboard() {
         </Card>
         <Card size="sm" className="gap-2 py-3">
           <CardHeader className="px-3 pb-0">
-            <span className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
+            <span className="text-ui-label font-medium uppercase tracking-widest text-foreground-faint">
               Average
             </span>
           </CardHeader>
           <CardContent className="px-3 pt-1">
             {isLoading && !data ? (
-              <Skeleton className="h-8 w-24 bg-[var(--accent-low)]" />
+              <Skeleton className="h-8 w-24 bg-muted" />
             ) : (
-              <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
+              <p className="font-mono text-sm font-medium text-foreground">
                 {avgGwei >= 1 || avgGwei === 0
                   ? avgGwei.toFixed(4)
                   : avgGwei.toPrecision(4)}{" "}
@@ -133,15 +137,15 @@ export function GasDashboard() {
         </Card>
         <Card size="sm" className="gap-2 py-3">
           <CardHeader className="px-3 pb-0">
-            <span className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
+            <span className="text-ui-label font-medium uppercase tracking-widest text-foreground-faint">
               Most expensive
             </span>
           </CardHeader>
           <CardContent className="px-3 pt-1">
             {isLoading && !data ? (
-              <Skeleton className="h-8 w-32 bg-[var(--accent-low)]" />
+              <Skeleton className="h-8 w-32 bg-muted" />
             ) : (
-              <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
+              <p className="font-mono text-sm font-medium text-foreground">
                 {expensive ? `${expensive.label} · ${expensive.totalGwei}` : "—"}
               </p>
             )}
@@ -149,15 +153,15 @@ export function GasDashboard() {
         </Card>
         <Card size="sm" className="gap-2 py-3">
           <CardHeader className="px-3 pb-0">
-            <span className="text-[8px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
+            <span className="text-ui-label font-medium uppercase tracking-widest text-foreground-faint">
               Last update
             </span>
           </CardHeader>
           <CardContent className="px-3 pt-1">
             {isLoading && !data ? (
-              <Skeleton className="h-8 w-28 bg-[var(--accent-low)]" />
+              <Skeleton className="h-8 w-28 bg-muted" />
             ) : (
-              <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
+              <p className="font-mono text-sm font-medium text-foreground">
                 {updatedAt > 0 ? formatHeaderTime(updatedAt) : "—"}
               </p>
             )}
@@ -165,9 +169,9 @@ export function GasDashboard() {
         </Card>
       </section>
 
-      <section className="border border-[var(--border)] bg-[var(--bg-card)] p-2">
+      <section className="border border-border bg-card p-2">
         {error && !data ? (
-          <p className="p-4 font-mono text-xs text-[var(--text-secondary)]">
+          <p className="p-4 font-mono text-xs text-muted-foreground">
             Could not load gas data. Check your connection and try again.
           </p>
         ) : isLoading && !data ? (
@@ -175,7 +179,7 @@ export function GasDashboard() {
             {Array.from({ length: 7 }).map((_, i) => (
               <Skeleton
                 key={i}
-                className="h-10 w-full bg-[var(--accent-low)]"
+                className="h-10 w-full bg-muted"
               />
             ))}
           </div>

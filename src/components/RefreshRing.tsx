@@ -23,13 +23,19 @@ export function RefreshRing({ updatedAt }: { updatedAt: number }) {
   const dash = c * (1 - progress);
 
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden className="shrink-0">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      aria-hidden
+      className="shrink-0 text-muted-foreground"
+    >
       <circle
         cx="10"
         cy="10"
         r={r}
         fill="none"
-        stroke="var(--text-tertiary)"
+        className="stroke-current opacity-40"
         strokeWidth={1.5}
       />
       <circle
@@ -37,7 +43,7 @@ export function RefreshRing({ updatedAt }: { updatedAt: number }) {
         cy="10"
         r={r}
         fill="none"
-        stroke="var(--text-secondary)"
+        className="stroke-current"
         strokeWidth={1.5}
         strokeDasharray={c}
         strokeDashoffset={dash}
